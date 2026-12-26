@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Readflow",
+  "short_name": "Readflow",
+  "description": "Read PDFs with adjustable bold word beginnings.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7fb",
+  "theme_color": "#f7f7fb",
+  "icons": [
+    { "src": "readflow-app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "readflow-app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

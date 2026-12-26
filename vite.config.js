@@ -12,6 +12,10 @@ const ocr = resolve(assets, 'ocr-support');
 mkdirSync(pdf, { recursive: true });
 mkdirSync(ocr, { recursive: true });
 
+for (const file of ['readflow.webmanifest', 'readflow-app-192.png', 'readflow-app-512.png']) {
+  copyFileSync(resolve(root, file), resolve(assets, file));
+}
+
 for (const folder of ['cmaps', 'iccs', 'standard_fonts', 'wasm']) {
   cpSync(resolve(installed, 'pdfjs-dist', folder), resolve(pdf, folder), { recursive: true });
 }
