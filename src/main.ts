@@ -78,7 +78,10 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
           <span class="drop-title">Drop a PDF here</span>
           <span class="drop-subtitle">or click to browse</span>
         </button>
-        <p class="privacy-note">${icon('lock')} Your PDFs stay on this device.</p>
+        <div>
+          <p class="privacy-note">${icon('lock')} Your PDFs stay on this device.</p>
+          <p class="privacy-note offline-note" id="offline-note" role="status" hidden></p>
+        </div>
       </aside>
       <section class="card reader" id="reader" aria-label="Document reader">
         <div class="document-bar">
@@ -463,3 +466,26 @@ pageNumber.addEventListener('keydown', (event) => {
 
 updateSettings(false);
 updatePageChrome();
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const note = byId('offline-note');
+  const show = (message: string) => {
+    note.hidden = false;
+    note.textContent = message;
+  };
+  show('Preparing offline access…');
+
+  void navigator.serviceWorker.register(new URL('sw.js', document.baseURI)).then((registration) => {
+    const installing = registration.installing;
+    if (!registration.active && installing) {
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'redundant' && !registration.active) {
+          show('Offline setup couldn’t finish. Reload while connected to retry.');
+        }
+      });
+    }
+    return navigator.serviceWorker.ready;
+  }).then(() => show('Ready for offline use.')).catch(() => {
+    show('Offline setup couldn’t finish. Reload while connected to retry.');
+  });
+}

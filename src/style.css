@@ -186,6 +186,7 @@ h1, h2, h3, p { margin: 0; }
 .drop-subtitle { color: var(--muted); font-size: 12px; }
 .privacy-note { display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--muted); font-size: 12px; }
 .privacy-note svg { width: 14px; height: 14px; }
+.offline-note { margin-top: 6px; }
 
 .reader { overflow: hidden; scroll-margin-top: 12px; }
 .document-bar { display: flex; gap: 12px; align-items: center; min-height: 65px; padding: 11px 19px; }
