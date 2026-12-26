@@ -1,5 +1,6 @@
-import { copyFileSync, cpSync, mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { copyFileSync, cpSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
@@ -33,4 +34,34 @@ copyFileSync(
   resolve(ocr, 'worker.min.js.LICENSE.txt'),
 );
 
-export default defineConfig({ base: './', publicDir: assets });
+const offlineAssets = {
+  name: 'readflow-offline-assets',
+  apply: 'build',
+  enforce: 'post',
+  generateBundle(_options, bundle) {
+    const worker = readFileSync(resolve(root, 'offline-worker.js'), 'utf8');
+    const version = createHash('sha256').update(worker);
+    const buildFiles = Object.keys(bundle).sort();
+    for (const name of buildFiles) {
+      const output = bundle[name];
+      version.update(name).update(output.type === 'chunk' ? output.code : output.source);
+    }
+
+    const publicFiles = readdirSync(assets, { recursive: true })
+      .filter((file) => statSync(resolve(assets, file)).isFile()).sort();
+    for (const file of publicFiles) {
+      const urlPath = file.split(sep).join('/');
+      buildFiles.push(urlPath);
+      version.update(urlPath).update(readFileSync(resolve(assets, file)));
+    }
+
+    this.emitFile({
+      type: 'asset',
+      fileName: 'sw.js',
+      source: `const buildVersion = ${JSON.stringify(version.digest('hex'))};\n` +
+        `const buildFiles = ${JSON.stringify(buildFiles)};\n` + worker,
+    });
+  },
+};
+
+export default defineConfig({ base: './', publicDir: assets, plugins: [offlineAssets] });

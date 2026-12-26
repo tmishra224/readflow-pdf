@@ -4,6 +4,8 @@ Read PDF text with an adjustable number of bold letters at the beginning of each
 
 Choose **Download PDF** to save the entire document as a reflowed, white-page PDF with your current bold amount and text size. Pages without readable text retain an image of the original. Pages that need fonts outside the export font’s character set are rendered as images using your browser’s fonts.
 
+Open the [hosted reader](https://tmishra224.github.io/readflow-pdf/) while connected and wait for **Ready for offline use**. After that, the same browser profile can open Readflow, read local PDFs, scan English pages, and export PDFs offline.
+
 ## Start the app
 
 On Windows, double-click **Start Readflow.cmd**. The launcher requires Node.js 22.12 or later and opens Readflow in your browser.
